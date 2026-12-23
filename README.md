@@ -4,10 +4,11 @@
 
 A five-fingered hand has to fit between the pegs twice. On the way in, the fingers need room to reach the rim. On the way out, the hand and the dish must clear the same opening together. A grasp that holds a bowl securely can still trap a finger behind a peg.
 
-[![Three frames from a hardware trial showing the open hand, wrist approach and finger closure around a bowl](media/sequence.jpg)](media/trial.mp4)
+> [!NOTE]
+> **Hardware trials · Reduced speed for safety**  
+> We deliberately run the robot at reduced speed during current hardware trials. The observed motion does not represent the target operating speed.
 
-[Watch the hardware trial · 29 s · MP4](media/trial.mp4)  
-*Open hand → wrist alignment → finger closure.* The peg fixture is visible behind the bowl. This clip shows the approach and grasp on the conveyor. It ends before transfer or extraction.
+## Video
 
 ## The manipulation problem
 
@@ -21,7 +22,20 @@ In a flight-type dishwasher, rows of conveyor pegs support dishes during transpo
 
 A plate offers little space beneath its edge. A bowl gives the fingers more surface to wrap around, but its curved wall can push the fingertips outward toward the pegs. Both cases require checking the full motion of each finger as the hand opens and closes.
 
-## Engineering work
+## Approach under development
+
+We are combining grasp configuration selection, collision-aware motion planning and residual reinforcement learning. The key question is whether a given grasp leaves a feasible path out of the peg array.
+
+1. **Generate candidate grasps.** Each candidate pairs a wrist pose relative to the dish (the *grasp pose*) with joint angles for all five fingers. Together they define the *grasp configuration*. For a bowl, two grasps at the same rim location can differ in whether the thumb clears the nearest peg.
+2. **Plan the full motion.** For unloading, check the approach, finger closure and extraction against the peg geometry. Once the fingers close, check the swept volume of the hand and dish together. For loading, include the space needed to open the fingers and withdraw after seating the dish.
+3. **Select a reference motion.** The proposed planner filters candidates for clearance and aligns them with the moving pegs. A Transformer selects a reference motion online from the remaining candidates.
+4. **Learn local corrections.** A residual policy learns adjustments to the selected motion during grasping and extraction. The training objective is to maintain the grasp as the dish clears the pegs while avoiding unintended contact.
+
+### Simulation and training
+
+We are sampling generated hand motions and augmenting simulated loading and unloading episodes for reinforcement learning. A generated hand motion achieved a pick-and-place with a patterned bowl. Extracting a dish from between moving pegs remains a separate validation task.
+
+## Hardware and teleoperation
 
 **Platform** · Galaxea R1 Pro · Wuji Hand 2 · Meta Quest · Isaac Sim
 
@@ -42,9 +56,9 @@ These observations motivate separate checks for wrist alignment and finger timin
 
 The trials establish feasibility for teleoperated loading. A collision-free success rate for the five-finger system has yet to be measured.
 
-## Next experiments
+## Validation plan
 
 1. **Establish a stationary baseline.** Run ten attempts per dish type and direction. Record first unintended contact, grasp stability, final placement and operator intervention.
 2. **Measure clearance throughout the motion.** Track the closest finger–peg distance separately from dish–peg contact. Intended support contact during seating is part of the task.
 3. **Evaluate motion selection and correction.** Compare reference-motion replay with a learned selector and residual reinforcement learning for local corrections near the pegs.
-4. **Introduce conveyor motion.** Repeat at 10 and 17 mm/s. Report clean completions per attempt and cycle time separately for loading and unloading.
+4. **Introduce conveyor motion.** Repeat at 10 and 17 mm/s. The short conveyor leaves little room for recovery. Score only the first attempt, without retries, and report success rate and cycle time separately for loading and unloading.

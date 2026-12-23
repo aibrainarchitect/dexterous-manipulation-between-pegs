@@ -10,6 +10,10 @@ A five-fingered hand has to fit between the pegs twice. On the way in, the finge
 
 ## Video
 
+[Watch the hardware trial · 29 s · MP4](media/trial.mp4)
+
+The robot approaches the bowl and closes its fingers around the rim at reduced speed. The recording ends before transfer or extraction.
+
 ## The manipulation problem
 
 In a flight-type dishwasher, rows of conveyor pegs support dishes during transport. For the robot, the critical constraint changes as soon as the hand takes the weight of a dish.
